@@ -2,7 +2,7 @@
 
 A Flask web app that checks uploaded emails and pasted messages for suspicious indicators. No account or database is required.
 
-**Live site:** [emailshield-eli.vercel.app](https://emailshield-eli.vercel.app/)
+**Project name:** EmailSentry
 
 ## Run locally
 
