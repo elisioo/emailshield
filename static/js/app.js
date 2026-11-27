@@ -24,6 +24,7 @@
   const emailText = $("#email-text");
   const scanButton = $("#scan-button");
   const scanLoader = $("#scan-loader");
+  scanLoader.addEventListener("cancel", (event) => event.preventDefault());
   const message = $("#form-message");
   const resultsSection = $("#results");
   let activeMode = "upload";
@@ -184,6 +185,7 @@ Content-Type: text/html; charset="utf-8"
       main: `${claim.method}: ${claim.reported_result}`, sub: "Unverified claim copied from the supplied header"
     })), "No Authentication-Results claims found. This does not mean authentication passed.");
     resultsSection.hidden = false;
+    $("#results-title").focus({preventScroll: true});
     resultsSection.scrollIntoView({behavior: motion.matches ? "auto" : "smooth", block: "start"});
   }
 
@@ -211,39 +213,38 @@ Content-Type: text/html; charset="utf-8"
       }
       payload.append("email_text", raw);
     }
+    scanLoader.showModal();
     scanButton.disabled = true;
     const minimumScanTime = new Promise((resolve) => window.setTimeout(resolve, 3000));
-    tabs.forEach((tab) => { tab.disabled = true; });
-    $("#upload-panel").hidden = true;
-    $("#paste-panel").hidden = true;
     resultsSection.hidden = true;
-    scanLoader.hidden = false;
     $("#scan").setAttribute("aria-busy", "true");
     scanButton.querySelector("span").textContent = "ANALYZING…";
-    notice("Scanning email for suspicious indicators...");
+    notice("");
+    let result;
+    let scanError;
     try {
       const response = await fetch("/api/analyze", {
         method: "POST", body: payload, cache: "no-store",
         headers: { "Accept": "application/json" },
       });
-      const result = await response.json();
+      result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to scan that email.");
-      await minimumScanTime;
-      currentReport = result;
-      renderReport(result);
-      notice("Analysis complete. See the report below.", true);
     } catch (error) {
-      await minimumScanTime;
-      notice(error instanceof TypeError ? "Could not reach Flask. Start the server with python app.py." : error.message);
+      scanError = error instanceof TypeError ? "Could not reach EmailSentry. Please try again." : error.message;
     } finally {
-      scanLoader.hidden = true;
+      await minimumScanTime;
       $("#scan").removeAttribute("aria-busy");
       scanButton.disabled = false;
-      tabs.forEach((tab) => { tab.disabled = false; });
-      $("#upload-panel").hidden = activeMode !== "upload";
-      $("#paste-panel").hidden = activeMode !== "paste";
       scanButton.querySelector("span").textContent = "SCAN NOW";
+      scanLoader.close();
     }
+    if (scanError) {
+      notice(scanError);
+      return;
+    }
+    currentReport = result;
+    renderReport(result);
+    notice("Analysis complete. See the report below.", true);
   });
   $("#scan-another").addEventListener("click", () => {
     resultsSection.hidden = true;

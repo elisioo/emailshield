@@ -374,40 +374,6 @@
       .window-body {
         padding: 25px 26px 23px;
       }
-      .scan-loading-field {
-        min-height: 200px;
-        padding: 32px;
-        display: flex;
-        align-items: center;
-        background: #fafafa;
-        border: 1px dashed #929292;
-      }
-      .scan-loading-field .email-skeleton {
-        width: 100%;
-        margin: 0;
-      }
-      .mode-tab:disabled {
-        cursor: wait;
-      }
-      .email-skeleton {
-        display: grid;
-        gap: 8px;
-        margin-bottom: 28px;
-      }
-      .email-skeleton span {
-        height: 7px;
-        background: #ebeced;
-        width: 100%;
-        animation: skeleton-pulse 2.2s ease-in-out infinite;
-      }
-      .email-skeleton span:nth-child(2) {
-        width: 78%;
-        animation-delay: 0.3s;
-      }
-      .email-skeleton span:nth-child(3) {
-        width: 88%;
-        animation-delay: 0.6s;
-      }
       .card-kicker {
         font: 10px var(--mono);
         color: #7452bb;
@@ -960,15 +926,6 @@
           opacity: 0;
         }
       }
-      @keyframes skeleton-pulse {
-        0%,
-        100% {
-          opacity: 0.45;
-        }
-        50% {
-          opacity: 1;
-        }
-      }
       .rise-in {
         animation: rise 0.75s ease-out both;
       }
@@ -1296,62 +1253,33 @@
 .report-metadata strong {overflow-wrap:anywhere;}
 @media(max-width: 800px){ .extra-analysis{grid-template-columns:1fr;} }
 
-/* Animated scan status. */
-.scan-loading-field {
-  flex-direction: column;
-  justify-content: center;
-  gap: 28px;
+/* The native dialog keeps the rest of the page inert during a scan. */
+.scan-loader {
+  max-width: calc(100vw - 2rem);
+  margin: auto;
+  padding: 1rem;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  text-align: center;
 }
-.loading-shapes {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  height: 32px;
+.scan-loader::backdrop {
+  background: rgb(248 248 247 / 78%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
-.loading-shapes i {
-  display: block;
-  width: 15px;
-  height: 15px;
-  background: #8054e8;
-  border-radius: 50%;
-  animation: scan-shape-bounce 1.4s ease-in-out infinite;
+html:has(.scan-loader[open]) {
+  overflow: hidden;
 }
-.loading-shapes i:nth-child(2) {
-  border-radius: 0;
-  background: #21a6a1;
-  animation-delay: .16s;
+.scan-loader h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  letter-spacing: -0.04em;
 }
-.loading-shapes i:nth-child(3) {
-  border-radius: 0;
-  background: #eda83b;
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  animation-delay: .32s;
-}
-.scan-window[aria-busy="true"] .form-message {
-  color: #6941b5;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.5;
-  margin: 12px 0;
-}
-.scan-window[aria-busy="true"] .window-controls i {
-  background: #8054e8;
-  animation: scan-shape-bounce 1.4s ease-in-out infinite;
-}
-.scan-window[aria-busy="true"] .window-controls i:nth-child(2) {
-  background: #21a6a1;
-  animation-delay: .16s;
-}
-.scan-window[aria-busy="true"] .window-controls i:nth-child(3) {
-  background: #eda83b;
-  animation-delay: .32s;
-}
-@keyframes scan-shape-bounce {
-  0%, 100% { transform: translateY(3px) rotate(0deg); }
-  50% { transform: translateY(-7px) rotate(180deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .loading-shapes i,
-  .scan-window[aria-busy="true"] .window-controls i { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .scan-loader[open] .scan-animation {
+    height: min(15rem, 36vh);
+    margin-bottom: 1rem;
+    background: url("../img/scanning.webp") center / contain no-repeat;
+  }
 }

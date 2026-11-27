@@ -29,7 +29,7 @@ Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Run the app through Flask; 
 ## Scan an email
 
 1. Upload an `.eml` or `.txt` file, or select **Paste Email** and enter the raw message and headers.
-2. Select **Scan Now**. The input field displays animated shapes and skeleton bars while the scan runs. The loading state stays visible for at least three seconds.
+2. Select **Scan Now**. A scanning popup blurs the page while the scan runs. It stays visible for at least three seconds.
 3. Review the risk score, findings, evidence, and recommended actions. Use **Download Text Report** to save the report.
 
 For a demonstration, use **Try a sample email** in the paste tab or upload `samples/suspicious_invoice.eml`. A lower-risk example is available in `samples/simple_newsletter.eml`.

@@ -174,13 +174,6 @@
                 </button>
               </div>
 
-              <div class="scan-loading-field" id="scan-loader" aria-hidden="true" hidden>
-                <div class="loading-shapes"><i></i><i></i><i></i></div>
-                <div class="email-skeleton">
-                  <span></span><span></span><span></span>
-                </div>
-              </div>
-
               <p
                 class="form-message"
                 id="form-message"
@@ -225,7 +218,7 @@
         <div class="results-topline">
           <div>
             <p class="eyebrow">&lt; scan complete /&gt;</p>
-            <h2 id="results-title">
+            <h2 id="results-title" tabindex="-1">
               Your scan report<span class="period">.</span>
             </h2>
           </div>
@@ -362,6 +355,10 @@
         ><span>BUILT WITH PYTHON, FLASK &amp; JAVASCRIPT</span>
       </div>
     </footer>
+    <dialog class="scan-loader" id="scan-loader" aria-labelledby="scan-status">
+      <div class="scan-animation" aria-hidden="true"></div>
+      <h2 id="scan-status">Scanning your email…</h2>
+    </dialog>
     <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
   </body>
 </html>
