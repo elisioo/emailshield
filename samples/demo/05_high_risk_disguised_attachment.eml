@@ -1,0 +1,25 @@
+From: Demo Billing <billing@supplier.example>
+To: Demo User <demo@example.org>
+Date: Fri, 27 Nov 2026 09:00:00 +0800
+Subject: Urgent: invoice document
+Reply-To: documents@unrelated.example
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============8407081504324094647=="
+
+--===============8407081504324094647==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Please review the attached invoice immediately.
+Security training sample: the attachment contains only harmless plain text wi=
+th a deliberately suspicious filename.
+
+--===============8407081504324094647==
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="invoice.pdf.exe"
+MIME-Version: 1.0
+
+SU5FUlQgREVNTyBURVhUIE9OTFkuIFRoaXMgaXMgbm90IGFuIGV4ZWN1dGFibGUuCg==
+
+--===============8407081504324094647==--

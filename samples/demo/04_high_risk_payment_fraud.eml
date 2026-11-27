@@ -1,0 +1,12 @@
+From: Demo Supplier <billing@supplier.example>
+To: Demo User <demo@example.org>
+Date: Fri, 27 Nov 2026 09:00:00 +0800
+Subject: Urgent: updated invoice payment
+Reply-To: payments@unrelated.example
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Please make a wire transfer to our new bank account immediately. Reply with p=
+ayment confirmation. Review the invoice at http://192.0.2.10/invoice
+This is a fictional security training message.

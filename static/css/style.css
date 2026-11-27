@@ -859,6 +859,32 @@
         max-width: 330px;
         margin: 0;
       }
+      .extension-section {
+        border-top: 1px solid var(--ink);
+        background: #eee9ff;
+        padding-block: clamp(32px, 5vw, 72px);
+      }
+      .extension-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px 40px;
+      }
+      .extension-inner .eyebrow {
+        margin-bottom: 12px;
+      }
+      .extension-inner h2 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 3.75rem);
+        line-height: 1.05;
+        letter-spacing: -0.055em;
+      }
+      .extension-description {
+        max-width: 42ch;
+        margin: 0;
+        line-height: 1.6;
+      }
       .site-footer {
         background: #1e1e1e;
         color: #fff;
