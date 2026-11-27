@@ -1,4 +1,4 @@
-# EmailShield
+# EmailSentry
 
 A Flask web app that checks uploaded emails and pasted messages for suspicious indicators. No account or database is required.
 

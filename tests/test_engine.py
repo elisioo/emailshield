@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT))
 from analyzers import analyze_email
 
 
-class TestEmailShield(unittest.TestCase):
+class TestEmailSentry(unittest.TestCase):
     def test_suspicious_multipart_message(self):
         payload = (ROOT / "samples/suspicious_invoice.eml").read_bytes()
         report = analyze_email(payload, source="suspicious_invoice.eml")

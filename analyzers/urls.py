@@ -118,7 +118,7 @@ def inspect_urls(plain_text: str, html_text: str) -> tuple[list[dict], list[dict
                       "Check the spelling and identity of the destination domain.")
         if host in SHORTENERS:
             _add_flag(flags, "URL_SHORTENER", "medium", "Shortened destination link", 13,
-                      "The shortened URL hides the final destination; EmailShield does not resolve it.", host,
+                      "The shortened URL hides the final destination; EmailSentry does not resolve it.", host,
                       "Confirm an unfamiliar shortened URL independently before visiting it.")
         # A link's visible text can say one host while its href sends the user elsewhere.
         if label:

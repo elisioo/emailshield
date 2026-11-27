@@ -1,4 +1,4 @@
-"""EmailShield Flask website and read-only scanning API (no account/database)."""
+"""EmailSentry Flask website and read-only scanning API (no account/database)."""
 from __future__ import annotations
 import os
 from pathlib import Path
@@ -35,7 +35,7 @@ def index():
 
 @app.get("/api/health")
 def health():
-    return jsonify({"status": "ok", "service": "EmailShield"})
+    return jsonify({"status": "ok", "service": "EmailSentry"})
 
 
 def error(message: str, status: int = 400):

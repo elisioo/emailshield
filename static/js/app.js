@@ -1,4 +1,4 @@
-/* EmailShield frontend; all detection runs in Flask, not in the browser. */
+/* EmailSentry frontend; all detection runs in Flask, not in the browser. */
 (() => {
   "use strict";
   const $ = (selector) => document.querySelector(selector);
@@ -254,7 +254,7 @@ Content-Type: text/html; charset="utf-8"
     if (!currentReport) return;
     const r = currentReport;
     const lines = [
-      "EMAILSHIELD — EMAIL REVIEW REPORT", "=================================",
+      "EMAILSENTRY — EMAIL REVIEW REPORT", "=================================",
       `Generated: ${new Date().toLocaleString()}`,
       `Source: ${r.source}`, `Subject: ${r.subject}`,
       `From: ${r.from}`, `Reply-To: ${r.reply}`, `Return-Path: ${r.return_path}`,
@@ -276,7 +276,7 @@ Content-Type: text/html; charset="utf-8"
     const href = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = href;
-    a.download = "emailshield-review-report.txt";
+    a.download = "emailsentry-review-report.txt";
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(href), 2000);
   });
