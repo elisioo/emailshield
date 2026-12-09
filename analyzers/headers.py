@@ -2,6 +2,18 @@
 import re
 from email.utils import parseaddr
 
+from .domains import organizational_domain, same_organization
+
+# Bounce (Return-Path) domains of major email delivery services. Newsletters sent through
+# them always use the service's bounce address, so a mismatch there carries no signal.
+EMAIL_SERVICE_BOUNCE_DOMAINS = {
+    "amazonses.com", "sendgrid.net", "mcsv.net", "rsgsv.net", "mcdlv.net", "mailchimpapp.net",
+    "mandrillapp.com", "mailgun.org", "mailgun.net", "sparkpostmail.com", "customeriomail.com",
+    "mktomail.com", "exacttarget.com", "sfmc-marketing.com", "hubspotemail.net", "hubspotstarter.net",
+    "postmarkapp.com", "mtasv.net", "klaviyomail.com", "constantcontact.com", "createsend.com",
+    "cmail19.com", "cmail20.com", "sailthru.com", "braze.com", "intercom-mail.com", "zendesk.com",
+}
+
 
 def _address(value: str) -> tuple[str, str, str]:
     display, address = parseaddr(value or "")
@@ -20,12 +32,13 @@ def inspect_headers(headers: dict) -> tuple[list[dict], list[dict]]:
     display, from_addr, from_domain = _address(headers.get("from", ""))
     _, reply_addr, reply_domain = _address(headers.get("reply-to", ""))
     _, return_addr, return_domain = _address(headers.get("return-path", ""))
-    if from_domain and reply_domain and from_domain != reply_domain:
+    if from_domain and reply_domain and not same_organization(from_domain, reply_domain):
         findings.append(_finding("SENDER_REPLY_DOMAIN", "medium", "From and Reply-To domains differ",
             "Replies would go to a different domain than the sender. This can be legitimate, but warrants checking.",
             23, f"From: {from_domain} | Reply-To: {reply_domain}",
             "Contact the organization through a known address instead of replying to this message."))
-    if from_domain and return_domain and from_domain != return_domain:
+    if (from_domain and return_domain and not same_organization(from_domain, return_domain)
+            and organizational_domain(return_domain) not in EMAIL_SERVICE_BOUNCE_DOMAINS):
         findings.append(_finding("RETURN_PATH_DOMAIN", "low", "Return-Path domain differs",
             "The bounce address differs from the visible sender domain; marketing and forwarding services can do this legitimately.",
             10, f"From: {from_domain} | Return-Path: {return_domain}",

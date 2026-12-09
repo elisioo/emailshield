@@ -46,7 +46,7 @@ def analyze_email(raw: bytes, source: str = "Pasted email") -> dict:
             "Attachment files are not executed, extracted, or malware-scanned.",
             "Email content is processed in memory and not stored by default.",
         ],
-        "analysis_version": "1.0",
+        "analysis_version": "1.1",
     }
 
 

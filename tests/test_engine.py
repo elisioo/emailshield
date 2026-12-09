@@ -69,5 +69,53 @@ class TestEmailSentry(unittest.TestCase):
         self.assertIn("DISPLAY_NAME_EMAIL", {x["id"] for x in report["findings"]})
 
 
+class TestDomainAccuracy(unittest.TestCase):
+    """Same-company subdomains are not alarms; look-alikes and shared hosts still are."""
+
+    @staticmethod
+    def ids(raw: bytes) -> set:
+        return {x["id"] for x in analyze_email(raw)["findings"]}
+
+    def test_organizational_domain(self):
+        from analyzers.domains import organizational_domain as org
+        self.assertEqual(org("cio94250.elicit.com"), "elicit.com")
+        self.assertEqual(org("mail.shop.example.co.uk"), "example.co.uk")
+        self.assertEqual(org("bank-login.vercel.app"), "bank-login.vercel.app")
+        self.assertEqual(org("paypal.com.evil.example"), "evil.example")
+        self.assertEqual(org("192.0.2.40"), "192.0.2.40")
+
+    def test_return_path_subdomain_not_flagged(self):
+        raw = (b"From: Shahid from Elicit <shahid.ahmad@elicit.com>\n"
+               b"Return-Path: <bounce@cio94250.elicit.com>\nSubject: Still want Elicit emails?\n\nHi")
+        self.assertEqual(analyze_email(raw)["score"], 0)
+
+    def test_return_path_email_service_not_flagged(self):
+        raw = b"From: news@shop.example\nReturn-Path: <0100abc@amazonses.com>\n\nHi"
+        self.assertNotIn("RETURN_PATH_DOMAIN", self.ids(raw))
+
+    def test_return_path_unrelated_domain_still_flagged(self):
+        raw = b"From: billing@vendor.example\nReturn-Path: <x@unrelated.test>\n\nHi"
+        self.assertIn("RETURN_PATH_DOMAIN", self.ids(raw))
+
+    def test_reply_to_subdomain_not_flagged(self):
+        raw = b"From: team@example.com\nReply-To: help@support.example.com\n\nHi"
+        self.assertNotIn("SENDER_REPLY_DOMAIN", self.ids(raw))
+
+    def test_tracking_link_same_company_not_mismatch(self):
+        raw = (b"From: news@elicit.com\nContent-Type: text/html\n\n"
+               b'<a href="https://click.elicit.com/t/abc">https://elicit.com</a>')
+        self.assertNotIn("URL_LABEL_MISMATCH", self.ids(raw))
+
+    def test_lookalike_link_still_mismatch(self):
+        raw = (b"From: a@b.test\nContent-Type: text/html\n\n"
+               b'<a href="https://paypal.com.account-check.example/login">https://paypal.com</a>')
+        self.assertIn("URL_LABEL_MISMATCH", self.ids(raw))
+
+    def test_shared_hosting_subdomains_differ(self):
+        raw = (b"From: a@b.test\nContent-Type: text/html\n\n"
+               b'<a href="https://bank-login.vercel.app/">https://my-bank.vercel.app</a>')
+        self.assertIn("URL_LABEL_MISMATCH", self.ids(raw))
+
+
 if __name__ == "__main__":
     unittest.main()

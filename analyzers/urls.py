@@ -5,6 +5,8 @@ import ipaddress
 import re
 from urllib.parse import urlsplit
 
+from .domains import same_organization
+
 URL_RE = re.compile(r"(?:https?://|www\.)[^\s<>\"'\[\]{}]+", re.I)
 SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "is.gd", "cutt.ly", "rb.gy", "shorturl.at"}
 MAX_URLS = 80
@@ -125,7 +127,8 @@ def inspect_urls(plain_text: str, html_text: str) -> tuple[list[dict], list[dict
             visible_match = URL_RE.search(label.strip())
             if visible_match:
                 visible_host = _host(visible_match.group(0).rstrip(".,;!?:)"))
-                if visible_host and visible_host.removeprefix("www.") != host.removeprefix("www."):
+                # Subdomains of the same organization (e.g. click.example.com) are not a mismatch.
+                if visible_host and not same_organization(visible_host, host):
                     _add_flag(flags, "URL_LABEL_MISMATCH", "high", "Visible link and destination differ", 32,
                               "The domain shown in the link text does not match the clickable destination.",
                               f"Shown: {visible_host} | Destination: {host}",
