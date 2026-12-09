@@ -117,5 +117,67 @@ class TestDomainAccuracy(unittest.TestCase):
         self.assertIn("URL_LABEL_MISMATCH", self.ids(raw))
 
 
+GMAIL_PASS = ("Authentication-Results: mx.google.com;\n dkim=pass header.i=@bank.example;\n"
+              " dmarc=pass (p=REJECT) header.from=bank.example\n")
+NOTICE = ("From: Bank <noreply@bank.example>\nSubject: Your phone number has been updated\n"
+          "Content-Type: text/html; charset=utf-8\n\n"
+          "<p>If you made this change, there’s nothing you need to do.</p>"
+          "<p>If you didn’t make this change, secure your account immediately: open the app and reset your password.</p>")
+
+
+class TestContextAndSenderCheck(unittest.TestCase):
+    """Wording is judged by its sentence; Gmail's own DMARC result confirms the sender."""
+
+    def analyze(self, text: str) -> dict:
+        return analyze_email(text.encode("utf-8"))
+
+    def test_security_notice_from_gmail_verified_sender_scores_zero(self):
+        report = self.analyze(GMAIL_PASS + NOTICE)
+        self.assertTrue(report["sender_check"]["verified"])
+        self.assertEqual(report["score"], 0)
+
+    def test_security_notice_without_verification_is_low(self):
+        report = self.analyze(NOTICE)
+        self.assertIsNone(report["sender_check"])
+        self.assertEqual(report["level"], "low")
+        self.assertTrue(report["findings"])  # still shown, at reduced weight
+        self.assertTrue(all("security-advice context" in f["evidence"] for f in report["findings"]))
+
+    def test_phishing_copying_notice_wording_still_flagged(self):
+        report = self.analyze("From: Bank <alerts@bank-secure.example>\nSubject: Account locked\n\n"
+                              "If this wasn't you, click the link below to verify your account within 24 hours "
+                              "or your account will be suspended.")
+        finding = next(f for f in report["findings"] if f["id"] == "CREDENTIAL_REQUEST")
+        self.assertEqual(finding["weight"], 18)
+
+    def test_never_ask_advice_is_not_a_full_request(self):
+        report = self.analyze("From: a@shop.example\n\nWe will never ask you to confirm your password by email.")
+        finding = next(f for f in report["findings"] if f["id"] == "CREDENTIAL_REQUEST")
+        self.assertLess(finding["weight"], 18)
+
+    def test_payment_change_keeps_weight_from_verified_sender(self):
+        report = self.analyze(GMAIL_PASS + "From: CFO <cfo@bank.example>\n\nPlease use our new bank account for today's wire transfer.")
+        self.assertIn("PAYMENT_CHANGE", {f["id"]: f["weight"] for f in report["findings"]})
+        self.assertEqual({f["id"]: f["weight"] for f in report["findings"]}["PAYMENT_CHANGE"], 24)
+
+    def test_gmail_dmarc_fail_is_high(self):
+        report = self.analyze(GMAIL_PASS.replace("dmarc=pass", "dmarc=fail") + "From: Bank <noreply@bank.example>\n\nHello")
+        self.assertIn("GMAIL_DMARC_FAIL", {f["id"] for f in report["findings"]})
+        self.assertFalse(report["sender_check"]["verified"])
+
+    def test_only_gmail_header_is_trusted(self):
+        report = self.analyze(GMAIL_PASS.replace("mx.google.com", "mx.attacker.example") + NOTICE)
+        self.assertIsNone(report["sender_check"])
+
+    def test_gmail_result_for_other_domain_ignored(self):
+        report = self.analyze(GMAIL_PASS + NOTICE.replace("noreply@bank.example", "noreply@other.example"))
+        self.assertIsNone(report["sender_check"])
+
+    def test_html_tags_not_scanned_as_words(self):
+        report = self.analyze("From: a@b.example\nContent-Type: text/html\n\n"
+                              '<div class="urgent-banner" data-x="act now">Monthly newsletter</div>')
+        self.assertEqual(report["score"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

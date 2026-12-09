@@ -130,6 +130,12 @@ Content-Type: text/html; charset="utf-8"
       if (item.sub) makeText(row, "small", item.sub);
     });
   }
+  function senderCheckText(check) {
+    if (!check) return "Not confirmed (needs the original message from Gmail)";
+    if (check.verified) return `Confirmed by Gmail: really from ${check.domain}`;
+    if (check.dmarc === "fail") return `Gmail could NOT confirm this came from ${check.domain}`;
+    return `Not confirmed by Gmail (DMARC: ${check.dmarc})`;
+  }
   function renderReport(report) {
     const labels = {
       high: ["Several warning signs", "High heuristic risk. Do not act on this message until you independently verify the sender and request."],
@@ -147,6 +153,7 @@ Content-Type: text/html; charset="utf-8"
       ["SOURCE", report.source],
       ["SUBJECT", report.subject],
       ["FROM", report.from],
+      ["SENDER CHECK", senderCheckText(report.sender_check)],
       ["REPLY-TO", report.reply],
       ["LINKS / ATTACHMENTS", `${report.links.length} / ${report.attachments.length}`],
     ]) {
@@ -258,7 +265,8 @@ Content-Type: text/html; charset="utf-8"
       "EMAILSENTRY — EMAIL REVIEW REPORT", "=================================",
       `Generated: ${new Date().toLocaleString()}`,
       `Source: ${r.source}`, `Subject: ${r.subject}`,
-      `From: ${r.from}`, `Reply-To: ${r.reply}`, `Return-Path: ${r.return_path}`,
+      `From: ${r.from}`, `Sender check: ${senderCheckText(r.sender_check)}`,
+      `Reply-To: ${r.reply}`, `Return-Path: ${r.return_path}`,
       `Links found: ${r.links.length}`, `Attachments found: ${r.attachments.length}`,
       `Heuristic risk score: ${r.score}/100 (${r.level.toUpperCase()})`, "",
       "FINDINGS", "--------",

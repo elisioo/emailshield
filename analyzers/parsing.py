@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from email import policy
 from email.parser import BytesParser
+from html.parser import HTMLParser
+import html as html_lib
 from pathlib import PurePosixPath, PureWindowsPath
 import re
 
@@ -28,6 +30,47 @@ def _read_text(part) -> str:
             return payload.decode("utf-8", errors="replace")
     except (ValueError, TypeError, LookupError):
         return ""
+
+
+class _VisibleText(HTMLParser):
+    """Collect the readable text of an HTML body, one block element per line."""
+    HIDDEN = {"script", "style", "head", "title"}
+    BLOCKS = {"p", "div", "br", "li", "tr", "td", "h1", "h2", "h3", "h4", "h5", "h6",
+              "table", "ul", "ol", "section", "blockquote"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.hidden_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.HIDDEN:
+            self.hidden_depth += 1
+        elif tag in self.BLOCKS:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        if tag in self.HIDDEN:
+            self.hidden_depth = max(0, self.hidden_depth - 1)
+        elif tag in self.BLOCKS:
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        if not self.hidden_depth:
+            self.parts.append(data)
+
+
+def html_to_text(markup: str) -> str:
+    """Return readable text from HTML: no tags, scripts, or styles; one block per line."""
+    parser = _VisibleText()
+    try:
+        parser.feed(markup)
+        parser.close()
+        text = "".join(parser.parts)
+    except (ValueError, TypeError, AssertionError):
+        text = html_lib.unescape(re.sub(r"<[^>]+>", " ", markup))
+    text = re.sub(r"[ \t\xa0]+", " ", text)
+    return re.sub(r" ?\n[\s]*", "\n", text).strip()
 
 
 def parse_email(raw: bytes) -> dict:
@@ -97,6 +140,8 @@ def parse_email(raw: bytes) -> dict:
         "plain_text": "\n".join(plain),
         "html_text": "\n".join(html),
         "body_text": body,
+        # Readable text only (HTML tags removed), used for sentence-level wording checks.
+        "visible_text": "\n".join(plain + [html_to_text(part) for part in html]),
         "attachments": attachments[:MAX_PARTS],
         "header_only": header_only,
     }

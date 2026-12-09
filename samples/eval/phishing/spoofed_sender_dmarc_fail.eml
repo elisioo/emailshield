@@ -1,0 +1,9 @@
+Authentication-Results: mx.google.com;
+ spf=fail smtp.mailfrom=paybank.example;
+ dmarc=fail (p=REJECT) header.from=paybank.example
+From: PayBank <support@paybank.example>
+Subject: Confirm your details
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>Please confirm your password to keep using online banking.</p><p><a href="https://bit.ly/pb-confirm">Confirm now</a></p></body></html>

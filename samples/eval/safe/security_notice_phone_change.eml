@@ -1,0 +1,11 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@paybank.example;
+ spf=pass smtp.mailfrom=paybank.example;
+ dmarc=pass (p=REJECT) header.from=paybank.example
+From: PayBank <noreply@paybank.example>
+Return-Path: <bounce@mail.paybank.example>
+Subject: Your phone number has been updated
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>Hello Eli,</p><p>The phone number on your account was changed on 7 December.</p><p>If you made this change, there&rsquo;s nothing you need to do.</p><p>If you didn&rsquo;t make this change, please secure your account immediately: open the PayBank app and reset your password.</p></body></html>

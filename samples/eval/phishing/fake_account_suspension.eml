@@ -1,0 +1,6 @@
+From: PayBank Security <alerts@paybank-secure.example>
+Subject: URGENT: account locked
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>We detected unusual activity.</p><p>If this wasn't you, click the link below to verify your account within 24 hours or your account will be suspended.</p><p><a href="http://192.0.2.77/login">https://paybank.example/login</a></p></body></html>

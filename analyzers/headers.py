@@ -1,4 +1,5 @@
 """Compare sender metadata; supplied auth headers are not independent proof."""
+from __future__ import annotations
 import re
 from email.utils import parseaddr
 
@@ -56,11 +57,37 @@ def inspect_headers(headers: dict) -> tuple[list[dict], list[dict]]:
         item = {"method": method.upper(), "reported_result": outcome.lower(), "verified": False}
         if item not in auth_claims:
             auth_claims.append(item)
+    sender_check = gmail_sender_check(raw_auth, from_domain)
     failing = [x for x in auth_claims if x["reported_result"] in {"fail", "softfail", "permerror"}]
-    if failing:
+    if sender_check and sender_check["dmarc"] == "fail":
+        findings.append(_finding("GMAIL_DMARC_FAIL", "high", "Gmail reports the sender's domain failed DMARC",
+            f"Gmail could not confirm that this message really came from {sender_check['domain']}. "
+            "Sender-address spoofing produces this result.", 35,
+            f"dmarc=fail header.from={sender_check['domain']} (reported by Gmail)",
+            "Treat the sender as unconfirmed; contact the organization through its official website or app."))
+    elif failing:
         label = ", ".join(f"{x['method']}={x['reported_result']}" for x in failing)
         findings.append(_finding("REPORTED_AUTH_FAILURE", "medium", "Submitted header reports authentication failure",
             "Authentication-Results text claims a failure, but the header itself is untrusted and is not independently validated.",
             15, label + " (unverified header claim)",
             "Do not treat copied authentication headers as verified; confirm suspicious messages separately."))
-    return findings, auth_claims
+    return findings, auth_claims, sender_check
+
+
+def gmail_sender_check(raw_auth: str, from_domain: str) -> dict | None:
+    """Read Gmail's own DMARC result for the visible From domain.
+
+    Gmail adds its Authentication-Results header ("mx.google.com; ...") above every header
+    the sender wrote, so in a message source downloaded from Gmail the first such header is
+    Gmail's own check and cannot be supplied by the sender. Only that first header is read.
+    A file edited by whoever submits it could imitate it; that only misleads the submitter.
+    """
+    if not from_domain or raw_auth.split(";", 1)[0].strip().lower() != "mx.google.com":
+        return None
+    match = re.search(r"\bdmarc\s*=\s*([a-z]+)\b[^;]*?\bheader\.from\s*=\s*([\w.-]+)", raw_auth, re.I)
+    if not match:
+        return None
+    result, checked_domain = match.group(1).lower(), match.group(2).lower().rstrip(".")
+    if not same_organization(checked_domain, from_domain):
+        return None
+    return {"checked_by": "Gmail", "domain": checked_domain, "dmarc": result, "verified": result == "pass"}

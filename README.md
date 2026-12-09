@@ -43,7 +43,8 @@ Uploads are limited to 2 MB. Pasted messages are limited to 200,000 characters a
 - Submitted SPF, DKIM, and DMARC authentication claims, labeled as unverified.
 - Suspicious URL patterns, including IP addresses, deceptive labels, HTTP links, punycode, shorteners, and script/data schemes.
 - Attachment filename indicators, including executables, double extensions, macros, and archives.
-- Payment-change, credential-request, and urgency language indicators.
+- Payment-change, credential-request, and urgency language indicators, judged by sentence context. Security advice such as "if you didn't make this change" counts less than a request to click or reply.
+- Gmail sender confirmation: when the message source comes from Gmail, Gmail's own DMARC result shows whether the sender's domain is genuine.
 - A heuristic score from 0 to 100, risk level, evidence, recommendations, and downloadable text reports.
 - Responsive layout, drag-and-drop uploads, keyboard controls, and reduced-motion support.
 
@@ -69,6 +70,8 @@ static/js/app.js         Input handling, loading state, and reports
 static/img/logo.png      Website logo
 samples/                 Fictional emails and an example JSON report
 tests/                   Analyzer and Flask API tests
+tools/evaluate.py        Accuracy measurement on labeled emails
+eval/                    Your labeled emails for accuracy testing (not committed)
 extension/               Chrome extension for Gmail (Manifest V3)
 requirements.txt         Runtime dependency
 .vercelignore            Files excluded from deployment
@@ -93,6 +96,15 @@ python -m unittest discover -s tests -v
 ```
 
 If using the virtual environment without activation, replace `python` with `.\.venv\Scripts\python.exe` on Windows or `.venv/bin/python` on macOS/Linux.
+
+## Measure accuracy
+
+`tools/evaluate.py` scores a folder of labeled emails and reports the detection rate, false alarm rate, precision, which rules fired, and every miss or false alarm.
+
+1. Put genuine emails in `eval/safe/` and phishing emails in `eval/phishing/` (`.eml` or `.txt`). In Gmail, use ⋮ → **Download message**. These folders are excluded from Git because they contain personal data.
+2. Run `python tools/evaluate.py`. Add `--threshold 60` to count only high-risk scores as flagged.
+
+`python tools/evaluate.py samples/eval` runs a small fictional set that shows the script working. It doesn't measure real-world accuracy.
 
 ## Deploy to Vercel
 

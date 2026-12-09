@@ -100,6 +100,13 @@ async function extractGmailMessage() {
   return { subject, raw, visible: lines.join("\r\n") };
 }
 
+function senderCheckText(check) {
+  if (!check) return "Not confirmed (needs the original message from Gmail)";
+  if (check.verified) return `Confirmed by Gmail: really from ${check.domain}`;
+  if (check.dmarc === "fail") return `Gmail could NOT confirm this came from ${check.domain}`;
+  return `Not confirmed by Gmail (DMARC: ${check.dmarc})`;
+}
+
 function renderReport(report, fromVisibleContent) {
   const results = $("#results");
   results.replaceChildren();
@@ -112,7 +119,7 @@ function renderReport(report, fromVisibleContent) {
   el(text, "p", description);
 
   const meta = el(results, "dl", undefined, "meta");
-  for (const [name, value] of [["Subject", report.subject], ["From", report.from], ["Reply-To", report.reply]]) {
+  for (const [name, value] of [["Subject", report.subject], ["From", report.from], ["Sender check", senderCheckText(report.sender_check)], ["Reply-To", report.reply]]) {
     if (!value) continue;
     el(meta, "dt", name);
     el(meta, "dd", value);

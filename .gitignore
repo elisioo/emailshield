@@ -8,3 +8,7 @@ __pycache__/
 
 .vercel
 .env*
+
+# Real labeled emails for accuracy testing contain personal data
+eval/safe/
+eval/phishing/
