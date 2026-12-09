@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>EmailSentry settings</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="options">
+    <h1>EmailSentry settings</h1>
+    <form id="form">
+      <label for="api-url">EmailSentry server address</label>
+      <input id="api-url" type="url" required placeholder="https://your-app.vercel.app" />
+      <p class="note">
+        The default is the deployed site, https://emailshield-indol.vercel.app. Use http://127.0.0.1:5000 to scan with a copy running locally.
+        Messages you scan are sent to this address.
+      </p>
+      <button type="submit">Save</button>
+    </form>
+    <p id="status" role="status" aria-live="polite" hidden></p>
+    <script src="config.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

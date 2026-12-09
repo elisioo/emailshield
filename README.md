@@ -47,6 +47,16 @@ Uploads are limited to 2 MB. Pasted messages are limited to 200,000 characters a
 - A heuristic score from 0 to 100, risk level, evidence, recommendations, and downloadable text reports.
 - Responsive layout, drag-and-drop uploads, keyboard controls, and reduced-motion support.
 
+## Chrome extension for Gmail (preview)
+
+The `extension/` folder contains a Manifest V3 Chrome extension that scans the Gmail message you have open.
+
+1. In Chrome, open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked**, and choose the `extension` folder.
+2. The extension scans with the deployed site, `https://emailshield-indol.vercel.app`, by default. To use the local Flask server instead, open the extension's **Settings** and enter `http://127.0.0.1:5000`. For another deployment, enter its `https://` address and allow access when Chrome asks.
+3. Open an email in Gmail, select the EmailSentry toolbar icon, and select **Scan this email**.
+
+The extension first requests the message's original source from Gmail, the same data as **Show original**, so header checks work. If that is unavailable, or the source is over 2 MB, it scans the visible sender, subject, body, links, and attachment names instead, without authentication headers. Only the open message is read, and only when you select **Scan this email**.
+
 ## Project structure
 
 ```text
@@ -58,6 +68,7 @@ static/js/app.js         Input handling, loading state, and reports
 static/img/logo.png      Website logo
 samples/                 Fictional emails and an example JSON report
 tests/                   Analyzer and Flask API tests
+extension/               Chrome extension for Gmail (Manifest V3)
 requirements.txt         Runtime dependency
 .vercelignore            Files excluded from deployment
 ```
@@ -107,4 +118,5 @@ After deployment, verify the homepage, `/api/health`, and both upload and paste 
 - Attachments are never executed or extracted, and links are never visited. No live DNS or reputation checks run.
 - Authentication headers can be forged. A submitted `spf=pass`, for example, does not establish verified authentication.
 - Scores reflect heuristic indicators. A low score does not guarantee safety, and a high score does not prove malicious intent.
-- The Chrome/Gmail extension and Supabase storage are not implemented.
+- When you scan with the Chrome extension, the message is sent to the EmailSentry server set in the extension's settings.
+- Supabase storage is not implemented.

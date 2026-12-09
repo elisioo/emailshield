@@ -1,0 +1,62 @@
+:root {
+  --ink: #111;
+  --muted: #5b5b5b;
+  --line: #d9d9d9;
+  --high: #c62828;
+  --medium: #b26a00;
+  --low: #2e7d32;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+}
+
+body { width: 360px; margin: 0; padding: 14px 16px; }
+header { display: flex; align-items: center; gap: 8px; }
+header h1 { font-size: 16px; margin: 0; flex: 1; }
+a { color: inherit; }
+.intro, footer, .note { color: var(--muted); font-size: 12px; }
+
+button {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: progress; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #4c7cf3; outline-offset: 2px; }
+
+#status { margin: 10px 0 0; }
+#status.error { color: var(--high); }
+
+.summary { display: flex; gap: 12px; align-items: center; margin-top: 14px; padding: 10px; border-left: 6px solid; }
+.summary.high { border-color: var(--high); }
+.summary.medium { border-color: var(--medium); }
+.summary.low { border-color: var(--low); }
+.summary .score { font-size: 32px; min-width: 44px; text-align: center; }
+.summary h2 { font-size: 15px; margin: 0; }
+.summary p { margin: 2px 0 0; font-size: 12px; }
+
+.meta { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; font-size: 12px; margin: 10px 0; }
+.meta dt { color: var(--muted); }
+.meta dd { margin: 0; overflow-wrap: anywhere; }
+
+h3 { font-size: 13px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+ul { margin: 0; padding: 0; list-style: none; }
+.findings li { border-top: 1px solid var(--line); padding: 8px 0; }
+.findings p { margin: 2px 0 0; font-size: 12px; }
+.evidence { color: var(--muted); overflow-wrap: anywhere; }
+.badge { display: inline-block; font-size: 10px; font-weight: 700; color: #fff; padding: 1px 5px; margin-right: 6px; }
+.badge.high { background: var(--high); }
+.badge.medium { background: var(--medium); }
+.badge.low { background: var(--low); }
+.recommendations { list-style: disc; padding-left: 18px; font-size: 12px; }
+footer { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
+#server { overflow-wrap: anywhere; }
+
+label { display: block; font-weight: 600; margin: 12px 0 4px; }
+input { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; border: 2px solid var(--ink); }
+body.options { width: auto; max-width: 480px; padding: 24px; }
+body.options button { width: auto; padding: 8px 16px; margin-top: 10px; }
