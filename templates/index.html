@@ -81,6 +81,12 @@
             One suspicious email is all it takes. Check the sender, links and
             attachment clues <em>before</em> you trust the message.
           </p>
+          <div class="extension-actions">
+            <a class="extension-download" href="{{ url_for('download_extension') }}">
+              Download Chrome extension <span aria-hidden="true">&darr;</span>
+            </a>
+            <a href="#chrome-extension">How to install</a>
+          </div>
         </div>
 
         <div class="scan-area">
@@ -334,18 +340,28 @@
           </article>
         </div>
       </section>
-      <section class="extension-section" aria-labelledby="extension-title">
+      <section class="extension-section" id="chrome-extension" aria-labelledby="extension-title">
         <div class="shell extension-inner">
           <div>
             <p class="eyebrow"><span class="pixel-square" aria-hidden="true"></span>Early preview</p>
             <h2 id="extension-title">EmailSentry for Chrome</h2>
+            <p class="extension-description">
+              Check a message for suspicious links, sender details, and attachments while reading it in Gmail.
+            </p>
+            <a class="extension-download" href="{{ url_for('download_extension') }}">
+              Download Chrome extension <span aria-hidden="true">&darr;</span>
+            </a>
           </div>
-          <p class="extension-description">
-            Check a message for suspicious links, sender details, and
-            attachments while reading it in Gmail. The extension is in early
-            preview: load the <code>extension</code> folder from the project
-            repository as an unpacked extension in Chrome.
-          </p>
+          <div class="extension-install">
+            <h3>How to install</h3>
+            <ol>
+              <li>Download and extract <code>emailsentry-chrome.zip</code>.</li>
+              <li>In desktop Chrome, type <code>chrome://extensions</code> in the address bar and press Enter.</li>
+              <li>Turn on <strong>Developer mode</strong> and click <strong>Load unpacked</strong>.</li>
+              <li>Select the extracted folder containing <code>manifest.json</code>.</li>
+              <li>Open an email in Gmail. From Chrome’s <strong>Extensions</strong> menu, choose <strong>EmailSentry for Gmail</strong>, then click <strong>Scan this email</strong>.</li>
+            </ol>
+          </div>
         </div>
       </section>
     </main>

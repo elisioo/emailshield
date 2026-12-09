@@ -51,9 +51,10 @@ Uploads are limited to 2 MB. Pasted messages are limited to 200,000 characters a
 
 The `extension/` folder contains a Manifest V3 Chrome extension that scans the Gmail message you have open.
 
-1. In Chrome, open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked**, and choose the `extension` folder.
-2. The extension scans with the deployed site, `https://emailshield-indol.vercel.app`, by default. To use the local Flask server instead, open the extension's **Settings** and enter `http://127.0.0.1:5000`. For another deployment, enter its `https://` address and allow access when Chrome asks.
-3. Open an email in Gmail, select the EmailSentry toolbar icon, and select **Scan this email**.
+1. On the EmailSentry homepage, choose **Download Chrome extension** and extract the ZIP.
+2. In desktop Chrome, open `chrome://extensions`, turn on **Developer mode**, select **Load unpacked**, and choose the extracted folder containing `manifest.json`. If you cloned the project, you can select its `extension` folder directly.
+3. The extension scans with the deployed site, `https://emailshield-indol.vercel.app`, by default. To use the local Flask server instead, open the extension's **Settings** and enter `http://127.0.0.1:5000`. For another deployment, enter its `https://` address and allow access when Chrome asks.
+4. Open an email in Gmail, select **EmailSentry for Gmail** from Chrome's **Extensions** menu, and select **Scan this email**.
 
 The extension first requests the message's original source from Gmail, the same data as **Show original**, so header checks work. If that is unavailable, or the source is over 2 MB, it scans the visible sender, subject, body, links, and attachment names instead, without authentication headers. Only the open message is read, and only when you select **Scan this email**.
 

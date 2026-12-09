@@ -286,6 +286,29 @@
         font-style: normal;
         font-weight: 700;
       }
+      .extension-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 20px;
+        margin: 22px 0 0 4%;
+        font-size: 14px;
+      }
+      .extension-download {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 15px;
+        border: 1px solid var(--ink);
+        background: var(--lime);
+        color: var(--ink);
+        font: 700 13px var(--mono);
+        text-decoration: none;
+      }
+      .extension-download:hover {
+        background: var(--ink);
+        color: var(--white);
+      }
       .hero-bottom {
         font: 10px var(--mono);
         color: #5c5c5c;
@@ -833,9 +856,9 @@
       .extension-inner {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
-        gap: 20px 40px;
+        gap: 28px 40px;
       }
       .extension-inner .eyebrow {
         margin-bottom: 12px;
@@ -848,8 +871,22 @@
       }
       .extension-description {
         max-width: 42ch;
-        margin: 0;
+        margin: 14px 0 20px;
         line-height: 1.6;
+      }
+      .extension-install {
+        max-width: 56ch;
+        line-height: 1.6;
+      }
+      .extension-install h3 {
+        margin: 0 0 10px;
+      }
+      .extension-install ol {
+        margin: 0;
+        padding-inline-start: 1.5em;
+      }
+      .extension-install li + li {
+        margin-top: 6px;
       }
       .site-footer {
         background: #1e1e1e;

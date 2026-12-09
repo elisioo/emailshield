@@ -10,4 +10,3 @@ __pycache__/
 .agents/
 tests/
 samples/
-extension/

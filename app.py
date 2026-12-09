@@ -1,8 +1,11 @@
 """EmailSentry Flask website and read-only scanning API (no account/database)."""
 from __future__ import annotations
+from io import BytesIO
 import os
 from pathlib import Path
-from flask import Flask, jsonify, render_template, request
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from flask import Flask, jsonify, render_template, request, send_file
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
 from analyzers import analyze_email, MAX_EMAIL_BYTES, MAX_PASTE_CHARS
@@ -31,6 +34,35 @@ def security_headers(response):
 @app.get("/")
 def index():
     return render_template("index.html")
+
+
+@app.get("/downloads/emailsentry-chrome.zip")
+def download_extension():
+    extension_dir = Path(app.root_path) / "extension"
+    files = (
+        "manifest.json",
+        "config.js",
+        "options.html",
+        "options.js",
+        "popup.css",
+        "popup.html",
+        "popup.js",
+        "icons/icon16.png",
+        "icons/icon32.png",
+        "icons/icon48.png",
+        "icons/icon128.png",
+    )
+    archive = BytesIO()
+    with ZipFile(archive, "w", compression=ZIP_DEFLATED) as extension_zip:
+        for filename in files:
+            extension_zip.write(extension_dir / filename, filename)
+    archive.seek(0)
+    return send_file(
+        archive,
+        mimetype="application/zip",
+        as_attachment=True,
+        download_name="emailsentry-chrome.zip",
+    )
 
 
 @app.get("/api/health")
